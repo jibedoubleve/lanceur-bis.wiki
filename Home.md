@@ -14,7 +14,7 @@ To display the window, by default, the shortcut is `ctrl + alt + space`
 
 > `ctrl + alt` has the same behaviour as [AltGr](https://en.wikipedia.org/wiki/AltGr_key)
 
-![img](/assets/1_select_keyword.png)
+![img](./assets/1_select_keyword.png)
 
 When you've used the shortcut, a window appears.
 * In the searchbox (point 1), enter the keyword you want to execute
