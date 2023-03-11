@@ -6,7 +6,20 @@
 * If the *command line* starts with `$ & | @ # ( ) § ! { } - _ \\ + - * / = < >  ; : % ` then the command is this character
  * Otherwise everything before the first *space* is the command
  * Everything after the first *space* is the arguments
+## Sequence Diagram
+```mermaid
+sequenceDiagram
+      MainViewModel ->> CmdlineManager: BuildFromText
+      activate MainViewModel
+      CmdlineManager -->> MainViewModel: CmdLine
+      deactivate MainViewModel
+      
+      MainViewModel ->> IExecutionManager: ExecuteAsync      
+      activate MainViewModel
+      IExecutionManager -->> MainViewModel: ExecutionResponse
 
+      deactivate MainViewModel
+```
 ## Activity diagram
 
  ```mermaid

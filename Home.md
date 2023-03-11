@@ -28,7 +28,7 @@ When you've used the shortcut, a window appears.
 
 The text before the first space is the `command`. In other words, it's the action to execute. Everything after the first space is the group of `parameters`. That's how to modify the behaviour of the `command`.
 
-If the `command` starts with `$ & | @ # ( ) § ! { } - _ \\ + - * / = < >  ; : % ` then the first character is the `command` and the rest is the list of `parameters`
+If the `command` starts with `$ & | @ # ( ) § ! { } - _ \ + - * / = < >  ; : % ` then the first character is the `command` and the rest is the list of `parameters`
 
 For instance, I've configured a google search as follow `search my_search`. In other words, if I want to search '*aeroplane*' in google, I write `search aeroplane`.
 
