@@ -1,0 +1,35 @@
+@startuml
+participant MainViewModel     as mvm
+participant SearchService     as ssv
+participant PluginStore       as pls
+participant PluginManager     as plm
+participant PluginLoadContext as plc
+participant Activator         as act
+
+mvm ->  ssv ++: Search
+
+note left
+    Plugins are loaded only
+    the first time the user
+    executes a search.
+end note
+
+ssv ->  pls ++ : Search
+
+pls ->  pls : Load plugin manifests
+loop For each plugin manifest
+    pls ->  plm ++: CreatePlugin()
+    plm ->  plc ++: LoadFromAssemblyName()
+    plm <-- plc --: Assembly
+
+    loop For each plugin in Assembly
+        plm ->  act ++: Activate()
+        plm <-- act --: Instance
+    end loop
+
+    pls <-- plm --: IPlugin
+end
+ssv <-- pls --: results
+mvm <-- ssv --: results
+
+@enduml
