@@ -9,3 +9,4 @@
 
 * [Search process](DEV_search_process)
 * [Execute alias process](DEV_execute_alias_process)
+* [Load plugins](load_plugin)
