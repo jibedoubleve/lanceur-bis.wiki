@@ -1,0 +1,62 @@
+@startuml
+participant MainViewModel         as mvm
+participant ExecutionManager      as exm
+participant ISelfExecutable       as ise
+participant WildCardManager       as wcm
+participant ReplacementCollection as rco
+participant IDbRepository         as dbr
+
+mvm ->  exm: Execute()
+activate mvm
+activate exm
+
+mvm ->  dbr: Set usage
+mvm <-- dbr
+
+alt Is AliasQueryResult    
+
+    alt #Palegreen is UWP
+        exm -> exm: ExecuteUwp()
+        note right
+            Call ""Process.Start()""
+            With parameters for UWP.
+        end note
+    else #LightPink Is regular alias
+
+        exm ->  wcm: Replace wildcard on FileName
+        activate wcm
+        loop For each replacement
+            wcm ->  rco: Replace()
+            activate rco
+            wcm <-- rco: result
+            deactivate rco
+        end loop
+        exm <-- wcm
+        exm ->  wcm: Replace wildcard on parameters
+
+        loop For each replacement
+            wcm ->  rco: ReplaceOrReplacementOnNull()
+            activate rco
+            wcm <-- rco: result
+            deactivate rco
+        end loop
+        exm <-- wcm
+        deactivate wcm
+    end
+
+else Is ISelfExecutable
+    exm ->  ise: Execute()
+    activate ise
+    exm <-- ise: Response
+
+    note right
+        The implementation of
+        the behaviour can change
+        from an alias to another
+    end note
+
+    deactivate
+end 
+mvm <-- exm: Response
+deactivate exm
+@enduml
