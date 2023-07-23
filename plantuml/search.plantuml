@@ -1,0 +1,38 @@
+@startuml
+participant MainViewModel       as mvm
+participant CommandLineManager  as clm
+participant SearchServices      as srs
+participant Stores              as srt
+
+mvm ->  clm: BuildFromText()
+activate clm
+mvm <-- clm: CmdLine
+deactivate
+
+mvm ->  srs: Search(query)
+activate srs
+
+loop for each store
+    srs ->  srt: Search()
+    note right
+        A store should be
+        able to search and
+        return QueryResult.
+        Each store has its 
+        own source
+    end note
+    activate srt
+    srs <-- srt: Append results
+    deactivate
+end
+
+srs -> srs: Save query in each result
+srs -> srs: Bubble up exact match
+srs -> srs: Fill macro with query data
+srs -> srs: Update thumbnails
+srs -> srs: Sort result
+mvm <-- srs: IEnumerable<QueryResult>
+
+deactivate
+
+@enduml
