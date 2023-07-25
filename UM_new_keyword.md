@@ -41,7 +41,6 @@ Some keyword are reserved and have some specific behaviour:
 | keyword    | explanation                                 | parameters                       |
 | ---------- | ------------------------------------------- | -------------------------------- |
 | `add`      | Create a new keyword.                       | The name of the keyword you want |
-| `=`        | Execute calculation                         | The formula to calculate         |
 | `import`   | Automatically import data from **Slickrun** | _N.A._                           |
 | `quit`     | Quit the application                        | _N.A._                           |
 | `sessions` | List all the sessions                       | _N.A._                           |
