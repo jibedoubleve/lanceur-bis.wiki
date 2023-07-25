@@ -10,7 +10,7 @@
 ## Release the plugin
 
   - Build the project: `dotnet build -c release` 
-  - Create a `manifest.json` file:
+  - Create a `plugin.config.json` file:
 ```json
 {
   "name": "Name of the plugin",
