@@ -6,9 +6,8 @@ participant WildCardManager       as wcm
 participant ReplacementCollection as rco
 participant IDbRepository         as dbr
 
-mvm ->  exm: Execute()
-activate mvm
-activate exm
+mvm ->  exm++: Execute()
+mvm++
 
 mvm ->  dbr: Set usage
 mvm <-- dbr
@@ -23,30 +22,38 @@ alt Is AliasQueryResult
         end note
     else #LightPink Is regular alias
 
-        exm ->  wcm: Replace wildcard on FileName
-        activate wcm
+        exm ->  wcm++: Replace wildcard on FileName
         loop For each replacement
-            wcm ->  rco: Replace()
-            activate rco
-            wcm <-- rco: result
-            deactivate rco
+            wcm ->  rco++: Replace()
+            wcm <-- rco--: result
         end loop
         exm <-- wcm
         exm ->  wcm: Replace wildcard on parameters
 
         loop For each replacement
-            wcm ->  rco: ReplaceOrReplacementOnNull()
-            activate rco
-            wcm <-- rco: result
-            deactivate rco
+            wcm ->  rco++: ReplaceOrReplacementOnNull()
+            wcm <-- rco--: result
         end loop
-        exm <-- wcm
-        deactivate wcm
+        exm -> exm: ExecuteLuaScript()        
+        note left
+            Execute the scrit
+            defined in 
+            ""AliasQueryResult"",
+            if any. ""FileName"" and/or
+            ""Parameters"" can be updated
+            by the script
+        end note
+        exm -> exm: Process.Start()
+        note right
+            start a process 
+            with config from
+            ""AliasQueryResult"" 
+        end note
+        exm <-- wcm--
     end
 
 else Is ISelfExecutable
-    exm ->  ise: Execute()
-    activate ise
+    exm ->  ise++: Execute()
     exm <-- ise: Response
 
     note right
@@ -58,5 +65,5 @@ else Is ISelfExecutable
     deactivate
 end 
 mvm <-- exm: Response
-deactivate exm
+exm--
 @enduml
