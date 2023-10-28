@@ -1,0 +1,20 @@
+@startuml
+
+participant PluginButler        as pbu
+participant IOperationScheduler as os
+
+pbu -> os: AddOperation()
+pbu -> os: RemoveOperation()
+note left
+    If there's plan to **install**
+    this plugin, remove any 
+    uninstallation plan.
+end note
+pbu -> os: SavePlan()
+note left
+    The execution plan is saved
+    into a file. On the next
+    reboot of the app the plan
+    will be executed.
+end note
+@enduml

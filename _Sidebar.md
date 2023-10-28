@@ -2,6 +2,7 @@
 
 ## User manual
 * [Manage keywords](UM_new_keyword)
+* [Keywords & Macro](UM_keywords_macro)
 * Plugins (*work in progress*)
 * [Data Reconciliation](UM_data_reconciliation)
 
@@ -11,7 +12,7 @@
 
 * [Search process](DEV_search_process)
 * [Execute alias process](DEV_execute_alias_process)
-* [Load plugins](DEV_load_plugin)
+* [Plugin documentation](DEV_plugin)
 
 ### How to
-* [Create a plugin](DEV_create_plugin)
+* [Create a plugin](DEV_plugin_create)
