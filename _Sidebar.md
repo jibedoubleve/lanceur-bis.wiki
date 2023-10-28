@@ -2,7 +2,7 @@
 
 ## User manual
 * [Manage keywords](UM_new_keyword)
-* [Keywords & Macro](UM_keywords_macro)
+* [Keywords, Macro & Replacement cards](UM_keywords_macro)
 * Plugins (*work in progress*)
 * [Data Reconciliation](UM_data_reconciliation)
 
