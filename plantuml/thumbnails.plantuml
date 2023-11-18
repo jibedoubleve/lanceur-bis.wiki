@@ -1,0 +1,56 @@
+@startuml
+participant SearchService            as ss
+participant ThumbnailManager         as tm
+participant ThumbnailLoader          as tl
+participant WindowsThumbnailProvider as wtp
+
+ss -> tm++: RefreshThumbnails
+note left
+    Every time user triggers
+    a search or ask for all 
+    aliases
+end note
+
+loop for each queries (in parallel)
+
+alt not a QueryResult
+    ss <-- tm: No thumbnail
+end
+alt no file name
+    ss <-- tm: No thumbnail
+end
+alt is packaged application
+    tm -> tm: Save thumbnail (repo)
+    ss <-- tm: Retieve thumbnail from repository
+end
+
+    tm -> tl++: GetThumbnail
+    
+    tl -> wtp++: GetThumbnail
+    note right
+        Use DLL import to 
+        retrieve the thumbnail
+    end note
+    tl <-- wtp--: ImageSource
+
+    tm <--tl--: ImageSource
+
+    alt thumbnail found
+            tm -> tm: Save thumbnail (repo)
+            ss <-- tm: Use retrieved thumbnail
+    end 
+    alt alias is not URL
+        ss <-- tm: Use 'Web' Icon
+    end
+    alt alias is an URL
+        ss <-- tm: Retrieve favicon from repository
+        note right
+            The favicon should've been
+            saved when created the alias
+        end note
+    end
+    alt yBlue alias is an URL without favicon
+        ss <-- tm--: Use 'Web' Icon
+    end
+
+@enduml
