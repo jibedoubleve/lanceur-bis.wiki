@@ -3,6 +3,8 @@ participant SearchService            as ss
 participant ThumbnailManager         as tm
 participant ThumbnailLoader          as tl
 participant WindowsThumbnailProvider as wtp
+participant ThumbnailFixer           as tf
+database    database                 as db
 
 ss -> tm++: RefreshThumbnails
 note left
@@ -13,44 +15,61 @@ end note
 
 loop for each queries (in parallel)
 
-alt not a QueryResult
-    ss <-- tm: No thumbnail
-end
-alt no file name
-    ss <-- tm: No thumbnail
-end
-alt is packaged application
-    tm -> tm: Save thumbnail (repo)
-    ss <-- tm: Retieve thumbnail from repository
-end
-
-    tm -> tl++: GetThumbnail
-    
-    tl -> wtp++: GetThumbnail
-    note right
-        Use DLL import to 
-        retrieve the thumbnail
-    end note
-    tl <-- wtp--: ImageSource
-
-    tm <--tl--: ImageSource
-
-    alt thumbnail found
-            tm -> tm: Save thumbnail (repo)
-            ss <-- tm: Use retrieved thumbnail
-    end 
-    alt alias is not URL
-        ss <-- tm: Use 'Web' Icon
+    alt not a QueryResult
+        ss <-- tm: **return**
     end
-    alt alias is an URL
-        ss <-- tm: Retrieve favicon from repository
+
+    alt no file name
+        ss <-- tm: **return**
+    end
+
+    alt thumbnail exists or alias is url without favicon
+        ss <-- tm: **return**
+    end
+
+    alt is packaged application
+        tm -> tm: Save thumbnail (repo)
+        ss <-- tm: **return**
+    end
+        tm -> tl++: GetThumbnail
+        tl -> wtp++: GetThumbnail
         note right
-            The favicon should've been
-            saved when created the alias
+            Use DLL import to 
+            retrieve the thumbnail
         end note
-    end
-    alt yBlue alias is an URL without favicon
-        ss <-- tm--: Use 'Web' Icon
-    end
+        tl <-- wtp--: ImageSource
+        tm <--tl--: ImageSource
+
+        alt thumbnail found
+                tm -> tm: Save thumbnail (repo)
+                ss <-- tm: **return**
+        end 
+        alt alias is not URL
+            ss <-- tm: **return**
+        end
+        
+            tm -> tm: Get favicon file name
+            
+            alt favicon exists
+                tm -> tm: Set favicon as Thumbnail in alias
+                ss <-- tm: **return**
+            end
+            tm -> tm: Set Icon & Thumbnail
+            note right
+                The favicon file name has been calculated above. We set the 
+                value of both icon & thumbnail to avoid to reload again and
+                again the favicon after each search.
+            end note
+            tm -> tf++: RetrieveFavicon
+            note right
+                Fire and forget thread that tries to download the
+                favicon and copy it in the thumbnails repository.
+                If it find something, it'll be loaded the next search;
+                otherwise, the icon is set. In both case, we won't
+                try to download the favicon again.
+            end note
+            ss <-- tm--: **return**
+end
+    ss -> db: UpdateMany()
 
 @enduml
