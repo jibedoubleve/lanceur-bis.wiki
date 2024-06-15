@@ -1,0 +1,9 @@
+@startuml
+participant ExecutionManager as ema
+participant LuaManager       as lua
+
+ema -> lua++: ExecuteScript 
+ema <-- lua--: ScriptResult
+
+ema -> ema: Update Query
+@enduml

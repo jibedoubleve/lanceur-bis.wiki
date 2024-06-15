@@ -12,6 +12,7 @@
 
 * [Search process](DEV_search_process)
 * [Execute alias process](DEV_execute_alias_process)
+* [Execute Lua scripts](DEV_execute_lua)
 * [Plugin documentation](DEV_plugin)
 * [Thumbnail managemenet](DEV_thumbnails)
 
