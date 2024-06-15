@@ -1,19 +1,17 @@
 @startuml
 participant MainViewModel       as mvm
-participant CommandLineManager  as clm
 participant SearchServices      as srs
 participant Stores              as srt
+participant ThumbnailManager    as thm
 
-mvm ->  clm: BuildFromText()
-activate clm
-mvm <-- clm: CmdLine
-deactivate
-
-mvm ->  srs: Search(query)
-activate srs
+note over mvm
+    Every time user hits a key,
+    search is triggered
+end note
+mvm ->  srs ++: Search(query) 
 
 loop for each store
-    srs ->  srt: Search()
+    srs ->  srt ++: Search()
     note right
         A store should be
         able to search and
@@ -21,18 +19,22 @@ loop for each store
         Each store has its 
         own source
     end note
-    activate srt
-    srs <-- srt: Append results
-    deactivate
+    srs <-- srt --: Append results
 end
 
 srs -> srs: Save query in each result
 srs -> srs: Bubble up exact match
-srs -> srs: Fill macro with query data
-srs -> srs: Update thumbnails
-srs -> srs: Sort result
-mvm <-- srs: IEnumerable<QueryResult>
 
-deactivate
+loop for each result
+    alt result is macroe
+        srs -> srs: Cast as macro with query data
+    end
+end loop
+
+srs -> thm++: Update thumbnails
+srs <-- thm--: 
+
+srs -> srs: Sort result
+mvm <-- srs--: IEnumerable<QueryResult>
 
 @enduml
