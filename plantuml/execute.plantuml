@@ -6,11 +6,11 @@ participant WildCardManager       as wcm
 participant ReplacementCollection as rco
 participant IDbRepository         as dbr
 
-mvm ->  exm++: Execute()
+mvm ->  exm++: OnExecuteAliasAsync()
 mvm++
 
-mvm ->  dbr: Set usage
-mvm <-- dbr
+exm ->  dbr++: Set usage
+exm <-- dbr--
 
 alt Is AliasQueryResult    
 
@@ -21,36 +21,36 @@ alt Is AliasQueryResult
             With parameters for UWP.
         end note
     else #LightPink Is regular alias
+        group ExecuteProcess
+            exm ->  wcm++: Replace wildcard on FileName
+            loop For each replacement
+                wcm ->  rco++: Replace()
+                wcm <-- rco--: result
+            end loop
+            exm <-- wcm
+            exm ->  wcm: Replace wildcard on parameters
 
-        exm ->  wcm++: Replace wildcard on FileName
-        loop For each replacement
-            wcm ->  rco++: Replace()
-            wcm <-- rco--: result
-        end loop
-        exm <-- wcm
-        exm ->  wcm: Replace wildcard on parameters
-
-        loop For each replacement
-            wcm ->  rco++: ReplaceOrReplacementOnNull()
-            wcm <-- rco--: result
-        end loop
-        exm -> exm: ExecuteLuaScript()        
-        note left
-            Execute the scrit
-            defined in 
-            ""AliasQueryResult"",
-            if any. ""FileName"" and/or
-            ""Parameters"" can be updated
-            by the script
-        end note
-        exm -> exm: Process.Start()
-        note right
-            start a process 
-            with config from
-            ""AliasQueryResult"" 
-        end note
-        exm <-- wcm--
-    end
+            loop For each replacement
+                wcm ->  rco++: ReplaceOrReplacementOnNull()
+                wcm <-- rco--: result
+            end loop
+            exm -> exm: ExecuteLuaScript()        
+            note left
+                Execute the scrit
+                defined in 
+                ""AliasQueryResult"",
+                if any. ""FileName"" and/or
+                ""Parameters"" can be updated
+                by the script
+            end note
+            exm -> exm: Process.Start()
+            note right
+                start a process 
+                with config from
+                ""AliasQueryResult"" 
+            end note
+            exm <-- wcm--
+        end
 
 else Is ISelfExecutable
     exm ->  ise++: Execute()
