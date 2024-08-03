@@ -13,7 +13,7 @@ This process involves tagging a specific commit for release, creating a new bran
 2. **Tag the Release Commit:**
 
    ```bash
-   git tag 2.0.0 <commit-hash>
+   git tag <x.x.x> <commit-hash>
    ```
 
 3. **Checkout the Commit:**
@@ -25,19 +25,19 @@ This process involves tagging a specific commit for release, creating a new bran
 4. **Create a Release Branch:**
 
    ```bash
-   git checkout -b release/2.0.0
+   git checkout -b release/<x.x.x>
    ```
 
 5. **Push the Release Branch:**
 
    ```bash
-   git push -u origin release/2.0.0
+   git push -u origin release/<x.x.x>
    ```
 
 6. **Push the Tag:**
 
    ```bash
-   git push origin tag 2.0.0
+   git push origin tag <x.x.x>
    ```
 
 This sequence marks the new version for release, enabling easy tracking and deployment of changes.
