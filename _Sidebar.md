@@ -8,7 +8,10 @@
 
 ## Developer manual
 
-### Documentation
+### CI/CD
+
+* [Release a new version](DEV_release)
+### Process
 
 * [Search process](DEV_search_process)
 * [Execute alias process](DEV_execute_alias_process)
