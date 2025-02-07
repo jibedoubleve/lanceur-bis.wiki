@@ -1,40 +1,38 @@
 @startuml
+title Search Process
 participant MainViewModel       as mvm
 participant SearchServices      as srs
 participant Stores              as srt
+participant Orchestrator        as orc
 participant ThumbnailManager    as thm
+participant MacroService        as mas
 
 note over mvm
-    Every time user hits a key,
-    search is triggered
+    The search is initiated by a watchdog.
+    When no key is pressed for a moment,
+    the search process begins.
 end note
 mvm ->  srs ++: Search(query) 
 
-loop for each store
-    srs ->  srt ++: Search()
-    note right
-        A store should be
-        able to search and
-        return QueryResult.
-        Each store has its 
-        own source
-    end note
-    srs <-- srt --: Append results
-end
+srs -> srt++: Get alive stores
+srt ->  orc++: Is Alive
+srt <-- orc--
+srs <-- srt--: Alive stores
+
+srs -> srt++: Search on each alive stores
+srs <-- srt--: results
 
 srs -> srs: Save query in each result
+srs -> srs: Sort result
+
+srs -> thm++: Update thumbnail
+srs <-- thm--
+
+srs -> mas++: Clone macro template and fill it with alias data
+srs <-- mas--:
+
 srs -> srs: Bubble up exact match
 
-loop for each result
-    alt result is macroe
-        srs -> srs: Cast as macro with query data
-    end
-end loop
-
-srs -> thm++: Update thumbnails
-srs <-- thm--: 
-
-srs -> srs: Sort result
 mvm <-- srs--: IEnumerable<QueryResult>
 
 @enduml

@@ -1,87 +1,70 @@
 @startuml
+title: Thumbnail management
 
-actor "Create Thumbnail"             as uc
-participant ThumbnailRefresher       as ts
-participant Win32ThumbnailLoader     as tl
-participant PackagedAppSearchService as ps
-participant FavIconService           as fs
+participant SearchService            as ss    
+participant ThumbnailService         as ts
+participant PackagedAppSearchService as pas
+participant Win32ThumbnailService    as wts
+participant Win32ThumbnailProvider   as wtp
+participant FavIconService           as fis
+participant FavIconDownloader        as fid
+database    SQLite                   as sql
+participant WWW                      as web
 
-uc -> ts: Create thumbnail
-
-alt #LightPink IsThumbnailDisabled
-    uc <-- ts: return
-end
-
-alt #LightPink Is Not AliasQueryResult    
-    uc <-- ts: return
-end
-
-alt #LightPink "alias.Thumbnail does not exist"
-    uc <-- ts: return
-end
-
-alt alias is PackageApplication
-    ts -> ps++: Retrieve Packaged app from directory
-    ts <-- ps--: response
-
-    alt #LightGreen Response is **not** null
-        ts --> ts: Set thumbnail
-        note right
-            Set the thumbnail
-            found by the app
-            service
-        end note
-        uc <-- ts: return
-    end
-
-    ts --> ts: Copy thumbnail into the Image Repository
-    note left
-        Save image
-        to optimise
-        loading
-    end note
-    
-    uc <-- ts: return
-end
-ts -> tl++: Get Thumbnail
-    alt #LightGreen Is Directory
-        ts <- tl: return Directory Thumbnail
-    end
-
-    alt #LightGreen Is File
-        ts <- tl: return File Thumbnail
-    end
-ts <-- tl--: imageSource
-
-alt #LightGreen imageSource is **not** null
-    ts --> ts: Create image in Image Repository
-    ts --> ts: Set thumbnail
-    note right
-        Set the thumbnail
-        found by the app
-        service
-    end note
-
-    uc <-- ts: return
-end
-
-alt #LightPink Is **not** URL
-    uc <-- ts: return
-end
-
-alt #LightGreen If favicon exists in repository
-    ts --> ts: Update alias
-    uc <-- ts: return
-end
-
-ts -> fs++: Update Favicon
-note left
-    Fire & Forget thread 
-    to retrieve favicon
-    from the web and 
-    update the alias
+ss -> ts++:UpdateThumbnails
+note right
+    Launch thread in fire and forget fashion, one per query result
 end note
 
-uc <-- ts--: return
+loop #Gold For each QueryResult
+
+    alt #LightPink IsThumbnailDisabled
+        ss <-- ts: return
+    end alt
+    
+    alt #LightPink Not ss AliasQueryResult
+        ss <-- ts: return 
+    end
+    
+    alt #LightPink No FileName
+        ss <- ts: return
+    end
+    
+    alt #LightPink Is thumbnail already loaded
+        ss <- ts: return
+    end 
+    
+    alt #LightGreen Is PackageApplication
+        ts -> pas++: GetByInstalledDirectory
+        ts <-- pas--
+        ts -> ts: CopyToImageDirectory
+        ss <-- ts: return
+    end
+    
+    alt #LightGreen Is W32 Application
+        ts -> wts++: GetThumbnail
+        wts -> wtp++: GetThumbnail
+        wts <- wtp--
+        ts <-- wts--
+        ts -> ts: CopyToImageDirectory
+        ss <- ts: return
+    end
+    
+    alt #LightPink Is **NOT** Url
+        ss <- ts: return
+    end
+    
+    ts -> fis++: RetrieveFavIcon
+    fis -> fid++: SaveToFile
+    fid -> web++: GetFavIcon
+    fid <-- web--
+    fid -> fid: SaveToFile
+    fis <- fid--
+    ts <-- fis--
+    
+    ts --> sql++: Update thumbnail path
+    ts <-- sql--
+end
+    ss <-- ts--: return
 
 @enduml
