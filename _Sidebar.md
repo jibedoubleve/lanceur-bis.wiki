@@ -2,11 +2,11 @@
 
 ### CI/CD
 
-* [Release a new version](DEV_release)
+* [Release a new version](how_to_release)
 
 ### UML documentation
 
 * [Search process](execute_search)
-* [Execute alias process](execute_alias_process)
+* [Execute alias](execute_alias)
 * [Execute Lua scripts](execute_lua_script)
 * [Thumbnail management](thumbnails)
