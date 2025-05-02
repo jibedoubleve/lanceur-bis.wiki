@@ -1,69 +1,69 @@
 @startuml
 participant MainViewModel         as mvm
-participant ExecutionManager      as exm
+participant ExecutionService      as exm
+participant LuaManager            as lua
 participant ISelfExecutable       as ise
-participant WildCardManager       as wcm
-participant ReplacementCollection as rco
-participant IDbRepository         as dbr
+participant WildCardService       as wcm
+database    SQLite                as dbr
 
-mvm ->  exm++: OnExecuteAliasAsync()
-mvm++
+alt #LightPink Is SelectedResult is ""null""
+     mvm --> mvm: **Stop**
+end
+
+alt #LightPink Execution confirmation refused
+    mvm --> mvm: **Stop**
+end
+note right
+    If alias is **not** configured to ask confirmation
+    then process continues as if user has confirmed
+end note
+
+mvm ->  exm++: OnExecute()
+
+alt #LightPink request is ""null""
+    mvm <-- exm: **Stop**    
+end
+
+alt #LightPink Request is not executable
+    mvm <-- exm: **Stop** 
+end
 
 exm ->  dbr++: Set usage
 exm <-- dbr--
 
-alt Is AliasQueryResult    
+alt Is ""AliasQueryResult""
+    alt #LightGreen Is UWP
+        exm -> exm: Configure ""ProcessStartInfo"" \n& Execute process
+        mvm <-- exm: response
+        
+    else Is regular Process
+        exm -> lua++: Execute Lua script
+        exm <-- lua--
+        exm -> wcm++: Replace rewildcards on ""Parameters""
+        exm <-- wcm--
+        exm -> wcm++: Replace rewildcards on ""Arguments""
+        exm <-- wcm--
+        
+        exm -> exm: Configure ""ProcessStartInfo"" \n& Execute process
+        mvm <-- exm: response
 
-    alt #Palegreen is UWP
-        exm -> exm: ExecuteUwp()
+    else #LightGreen Is ""ISelfExecutable""        
+        exm -> ise++: Execute
+        exm <-- ise--: 
         note right
-            Call ""Process.Start()""
-            With parameters for UWP.
+            The implementation of the
+            behaviour can change 
+            from an alias to another
         end note
-    else #LightPink Is regular alias
-        group ExecuteProcess
-            exm ->  wcm++: Replace wildcard on FileName
-            loop For each replacement
-                wcm ->  rco++: Replace()
-                wcm <-- rco--: result
-            end loop
-            exm <-- wcm
-            exm ->  wcm: Replace wildcard on parameters
+        mvm <-- exm--: response      
+    end
 
-            loop For each replacement
-                wcm ->  rco++: ReplaceOrReplacementOnNull()
-                wcm <-- rco--: result
-            end loop
-            exm -> exm: ExecuteLuaScript()        
-            note left
-                Execute the scrit
-                defined in 
-                ""AliasQueryResult"",
-                if any. ""FileName"" and/or
-                ""Parameters"" can be updated
-                by the script
-            end note
-            exm -> exm: Process.Start()
-            note right
-                start a process 
-                with config from
-                ""AliasQueryResult"" 
-            end note
-            exm <-- wcm--
-        end
+alt response has result
+    mvm --> mvm: Update UI 
+end
+note right
+    Update the UI with the result 
+    of the execution of the alias. 
+end note
 
-else Is ISelfExecutable
-    exm ->  ise++: Execute()
-    exm <-- ise: Response
-
-    note right
-        The implementation of
-        the behaviour can change
-        from an alias to another
-    end note
-
-    deactivate
-end 
-mvm <-- exm: Response
-exm--
 @enduml
