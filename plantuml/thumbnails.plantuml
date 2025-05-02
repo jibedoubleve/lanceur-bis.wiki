@@ -16,23 +16,31 @@ note right
     Launch thread in fire and forget fashion, one per query result
 end note
 
-loop #Gold For each QueryResult
+loop For each QueryResult
 
-    alt #LightPink IsThumbnailDisabled
+    alt #LightPink Thumbnail is disabled
         ss <-- ts: return
     end alt
     
-    alt #LightPink Not ss AliasQueryResult
+    alt #LightPink Is not an AliasQueryResult
         ss <-- ts: return 
     end
     
-    alt #LightPink No FileName
-        ss <- ts: return
+    alt #LightPink Alias without FileName
+        ss <-- ts: return
     end
     
-    alt #LightPink Is thumbnail already loaded
+    ts -> ts: Get generic thumbnail path
+
+    alt #LightGreen Thumbnail file already exists but not yet updated
+        ts -> ts: Set thumbnail path 
         ss <- ts: return
     end 
+note right
+    Thumbnails are saved as files when loaded.
+    Existing files prevent reloading for the alias.
+end note
+
     
     alt #LightGreen Is PackageApplication
         ts -> pas++: GetByInstalledDirectory
@@ -53,9 +61,13 @@ loop #Gold For each QueryResult
     alt #LightPink Is **NOT** Url
         ss <- ts: return
     end
+    note right
+        At this point, only a URL is expected — all other cases were handled. 
+        We log a warning for this unexpected state and return without a thumbnail.
+    end note
     
-    ts -> fis++: RetrieveFavIcon
-    fis -> fid++: SaveToFile
+    ts -> fis++: UpdateFavicon
+    fis -> fid++: RetrieveAndSaveFavicon
     fid -> web++: GetFavIcon
     fid <-- web--
     fid -> fid: SaveToFile
