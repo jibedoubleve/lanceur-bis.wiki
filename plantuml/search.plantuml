@@ -14,6 +14,12 @@ note over mvm
 end note
 mvm ->  srs ++: Search(query) 
 
+alt #lightGreen Configured to show all
+    srs -> srt++: GetAll
+    srs <-- srt--: IEnumerable<QueryResult>
+    mvm <- srs: IEnumerable<QueryResult>
+end
+
 srs -> srt++: Get alive stores
 srt ->  orc++: Is Alive
 srt <-- orc--
@@ -22,14 +28,22 @@ srs <-- srt--: Alive stores
 srs -> srt++: Search on each alive stores
 srs <-- srt--: results
 
+alt #lightGreen A store stunts the others
+    srs -> srt++: Take first with ""IdleOther = true""   
+    srs <-- srt--: Store 
+    
+    srs -> srt++: Store.Search
+    srs <-- srt--: IEnumerable<QueryResult>
+    srs -> srs: Sort
+    mvm <-- srs: IEnumerable<QueryResult>
+end
+
 srs -> srs: Save query in each result
-srs -> srs: Sort result
 
 srs -> thm++: Update thumbnail
 srs <-- thm--
 
-srs -> mas++: Clone macro template and fill it with alias data
-srs <-- mas--:
+srs -> srs: Sort result
 
 srs -> srs: Bubble up exact match
 
