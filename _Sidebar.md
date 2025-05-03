@@ -2,7 +2,9 @@
 
 ### CI/CD
 
+* [Branching policy](branching_policy)
 * [Release a new version](how_to_release)
+* [How to publish the website](how_to_publish_website)
 
 ### UML documentation
 
