@@ -2,41 +2,24 @@
 
 This project follows a structured branching strategy to organise development and releases clearly and efficiently.
 
-### 1. **Production Branch: `master`**
+1. **Development Branch: master**
 
-* The `master` branch **always reflects the current production state**.
-* Only stable, released versions are merged into `master`.
+   The `master` branch reflects the current state of ongoing development. It includes the latest changes being prepared for future releases.
 
-**Example:**
-After releasing version `1.2.0`, the corresponding code should be available on the `master` branch.
+   > Example: If development for version 1.3.0 is underway, the corresponding work is done directly in the `master` branch.
 
----
+2. **Release Tagging**
 
-### 2. **Development Branch: `develop`**
+   The latest stable production release is identified using Git tags in the format `x.x.x`. These tags represent the exact code that is running in production.
 
-* All ongoing development for the next version takes place on the `develop` branch.
-* Features, bug fixes, and other changes are first merged into `develop` before being considered for release.
+   > Example: After releasing version 1.2.0 to production, a `1.2.0` tag is applied to the commit corresponding to that version.
 
-**Example:**
-If version `1.2.0` is the latest release, and you're preparing version `1.3.0`, all related development work should be done in the `develop` branch.
+3. **Pre-Release Coordination Branch: develop**
 
----
+   When development is split between a nearly finished version and a future one, a `develop` branch is created to isolate final work on the upcoming release. This branch is tagged with the version to be released and used by GitVersion to manage versioning appropriately.
 
-### 3. **Issue Branches: `issue/xxx`**
-
-* Each GitHub issue should be handled in a dedicated branch named `issue/xxx`, where `xxx` is the issue number.
-* This makes it easy to track which changes correspond to which issue.
-
-**Example:**
-To fix issue #42, create a branch named `issue/42`.
+   > Example: While version 1.3.0 is being worked on in `master`, the `develop` branch may hold the final adjustments for version 1.2.0, tagged as `1.2.0`.
 
 ---
 
-### 4. **Tagging Releases on `develop`**
-
-* Before a version is released, the final state of `develop` should be tagged with that version number.
-* This ensures that the version is traceable even if it hasn’t yet been merged into `master`.
-
-**Example:**
-If you're currently working on version `1.3.0` but version `1.2.0` hasn’t been released yet, make sure the `develop` branch contains a Git tag `1.2.0` pointing to the release-ready state of that version.
-
+Would you like this formatted as a markdown file or documentation snippet?
