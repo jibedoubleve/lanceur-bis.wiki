@@ -2,8 +2,8 @@
 participant MainViewModel         as mvm
 participant ExecutionService      as exm
 participant LuaManager            as lua
-participant ISelfExecutable       as ise
 participant WildCardService       as wcm
+participant ISelfExecutable       as ise
 database    SQLite                as dbr
 
 alt #LightPink Is SelectedResult is ""null""
@@ -50,7 +50,7 @@ alt Is ""AliasQueryResult""
     else #LightGreen Is ""ISelfExecutable""        
         exm -> ise++: Execute
         exm <-- ise--: 
-        note right
+        note left of ise
             The implementation of the
             behaviour can change 
             from an alias to another
