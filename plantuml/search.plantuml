@@ -5,7 +5,6 @@ participant SearchServices      as srs
 participant Stores              as srt
 participant Orchestrator        as orc
 participant ThumbnailManager    as thm
-participant MacroService        as mas
 
 note over mvm
     The search is initiated by a watchdog.
@@ -25,17 +24,15 @@ srt ->  orc++: Is Alive
 srt <-- orc--
 srs <-- srt--: Alive stores
 
-srs -> srt++: Search on each alive stores
-srs <-- srt--: results
-
-alt #lightGreen A store stunts the others
+alt A store stunts the others
     srs -> srt++: Take first with ""IdleOther = true""   
     srs <-- srt--: Store 
     
-    srs -> srt++: Store.Search
+    srs -> srt++: ""Store.Search""
     srs <-- srt--: IEnumerable<QueryResult>
-    srs -> srs: Sort
-    mvm <-- srs: IEnumerable<QueryResult>
+else __No__ store stunts all the other stores
+    srs -> srt++: ""Store.Search"" on each alive stores
+    srs <-- srt--: IEnumerable<QueryResult>
 end
 
 srs -> srs: Save query in each result
