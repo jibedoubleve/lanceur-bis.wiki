@@ -1,82 +1,65 @@
 @startuml
 title: Thumbnail management
 
-participant SearchService            as ss    
+participant XAML                     as xaml
 participant ThumbnailService         as ts
 participant PackagedAppSearchService as pas
 participant Win32ThumbnailService    as wts
 participant Win32ThumbnailProvider   as wtp
 participant FavIconService           as fis
 participant FavIconDownloader        as fid
-database    SQLite                   as sql
 participant WWW                      as web
 
-ss -> ts++:UpdateThumbnails
-note right
-    Launch thread in fire and forget fashion, one per query result
+note right xaml
+    Thumbnail service is called
+    whenever OnLoad is called in
+    the Xaml template of the QueryResult
 end note
 
-loop For each QueryResult
+xaml -> ts++: UpdateThumbnail
 
-    alt #LightPink Thumbnail is disabled
-        ss <-- ts: return
-    end alt
-    
-    alt #LightPink Is not an AliasQueryResult
-        ss <-- ts: return 
-    end
-    
-    alt #LightPink Alias without FileName
-        ss <-- ts: return
-    end
-    
-    ts -> ts: Get generic thumbnail path
-
-    alt #LightGreen Thumbnail file already exists but not yet updated
-        ts -> ts: Set thumbnail path 
-        ss <- ts: return
-    end 
-note right
-    Thumbnails are saved as files when loaded.
-    Existing files prevent reloading for the alias.
-end note
-
-    
-    alt #LightGreen Is PackageApplication
-        ts -> pas++: GetByInstalledDirectory
-        ts <-- pas--
-        ts -> ts: CopyToImageDirectory
-        ss <-- ts: return
-    end
-    
-    alt #LightGreen Is W32 Application
-        ts -> wts++: GetThumbnail
-        wts -> wtp++: GetThumbnail
-        wts <- wtp--
-        ts <-- wts--
-        ts -> ts: CopyToImageDirectory
-        ss <- ts: return
-    end
-    
-    alt #LightPink Is **NOT** Url
-        ss <- ts: return
-    end
-    note right
-        At this point, only a URL is expected — all other cases were handled. 
-        We log a warning for this unexpected state and return without a thumbnail.
-    end note
-    
-    ts -> fis++: UpdateFavicon
-    fis -> fid++: RetrieveAndSaveFavicon
-    fid -> web++: GetFavIcon
-    fid <-- web--
-    fid -> fid: SaveToFile
-    fis <- fid--
-    ts <-- fis--
-    
-    ts --> sql++: Update thumbnail path
-    ts <-- sql--
+alt #LightPink No fileName
+    xaml <-- ts: return
 end
-    ss <-- ts--: return
+alt #LightPink Has thumbnail
+    xaml <-- ts: return
+end
+alt #LightPink Has thumbnail (in UWP format)
+    xaml <-- ts: return
+end
+
+alt #LightGreen Is PackageApplication
+    ts -> pas++: GetByInstalledDirectory
+    ts <-- pas--
+    ts -> ts: CopyToImageDirectory
+    xaml <-- ts: return
+end
+
+alt #LightGreen Is W32 Application
+    ts -> wts++: GetThumbnail
+    wts -> wtp++: GetThumbnail
+    wts <- wtp--
+    ts <-- wts--
+    ts -> ts: CopyToImageDirectory
+    xaml <-- ts: return
+end
+
+alt #LightPink Is **NOT** Url
+    xaml <-- ts: return
+end
+note right
+    At this point, only a URL is expected — all other cases were handled. 
+    We log a warning for this unexpected state and return without a thumbnail.
+end note
+
+ts -> fis++: UpdateFavicon
+fis -> fid++: RetrieveAndSaveFavicon
+fid -> web++: GetFavIcon
+fid <-- web--
+fid -> fid: SaveToFile
+fis <- fid--
+ts <-- fis--
+
+xaml <-- ts--: return
 
 @enduml
