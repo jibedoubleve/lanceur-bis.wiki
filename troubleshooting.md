@@ -11,15 +11,15 @@ This is the error I'm getting:
 Normally, the error message indicates the problematic project. However, you can also find it using the following command:
 
 ```powershell
-dotnet list Lanceur.Tests.csproj package --include-transitive > output.txt
+dotnet list package --include-transitive > output.txt
 ````
 
 Check the file `output.txt`; you will find the project that requires this package.
 
-The best solution is to execute this command:
+The best solution is to execute this command :
 
 ```powershell
-dotnet restore Lanceur.Tests.csproj /p:GenerateRestoreGraphFile=true
+dotnet restore /p:GenerateRestoreGraphFile=true
 ```
 
 You will find the output file in `../obj/project.assets.json`.
