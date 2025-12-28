@@ -12,6 +12,12 @@
 
 ## UML documentation
 
+### Architecture
+
+* [Assembly Dependencies](architecture)
+
+### Process
+
 * [Search process](execute_search)
 * [Execute alias](execute_alias)
 * [Execute Lua scripts](execute_lua_script)
