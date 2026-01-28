@@ -4,7 +4,7 @@
 
 | Name               | Definition                                                                      |
 |--------------------|---------------------------------------------------------------------------------|
-| **Alias**          | a short name used to launch a specific application with specfic argument        |
+| **Alias**          | a short name used to launch a specific application with specific arguments      |
 | **Plugin**         | special command with a UI (or not)                                              |
 | **Repository**     | a list of shortcuts managed by something else than *Lanceur*                    |
 | **Macro**          | special keyword used in a shortcut (ie: @MULTI@ that launches multiple aliases) |

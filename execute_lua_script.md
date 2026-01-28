@@ -1,4 +1,4 @@
-# Excute lua script
+# Execute Lua script
 
 ## How does it work?
 

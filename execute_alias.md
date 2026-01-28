@@ -1,6 +1,6 @@
-# Excute an alias from a command line
+# Execute an alias from a command line
 
-## How is written a command line? 
+## How is a command line structured? 
  > command arg1 arg2 arg3
 
 * If the *command line* starts with `$ & | @ # ( ) § ! { } - _ \\ + - * / = < >  ; : % ` then the command is this character
