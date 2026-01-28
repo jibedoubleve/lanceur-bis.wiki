@@ -2,24 +2,24 @@
 
 This project follows a structured branching strategy to organise development and releases clearly and efficiently.
 
-1. **Development Branch: master**
+1. **Master Branch**
 
-   The `master` branch reflects the current state of ongoing development. It includes the latest changes being prepared for future releases.
+   The `master` branch contains the latest released status. By released, it means finalised features, whether in beta or final version.
 
-   > Example: If development for version 1.3.0 is underway, the corresponding work is done directly in the `master` branch.
+2. **Feature Branches: issue/xxx**
 
-2. **Release Tagging**
+   Work-in-progress features should be developed in a branch named `issue/xxx`, where `xxx` is the number of the corresponding GitHub Issue.
 
-   The latest stable production release is identified using Git tags in the format `x.x.x`. These tags represent the exact code that is running in production.
+   > Example: If you are working on issue #42, create a branch named `issue/42`.
 
-   > Example: After releasing version 1.2.0 to production, a `1.2.0` tag is applied to the commit corresponding to that version.
+3. **Release Branches: release/xxx**
 
-3. **Pre-Release Coordination Branch: develop**
+   A `release/xxx` branch, where `xxx` is the version number, is used to prepare and release a final version.
 
-   When development is split between a nearly finished version and a future one, a `develop` branch is created to isolate final work on the upcoming release. This branch is tagged with the version to be released and used by GitVersion to manage versioning appropriately.
+   > Example: To release version 1.3.0, create and use the branch `release/1.3.0`.
 
-   > Example: While version 1.3.0 is being worked on in `master`, the `develop` branch may hold the final adjustments for version 1.2.0, tagged as `1.2.0`.
+4. **Experimental Branches: experimental/xxx**
 
----
+   An `experimental/xxx` branch, where `xxx` is a short description, is used for experimentation not related to any user story or GitHub Issue.
 
-Would you like this formatted as a markdown file or documentation snippet?
+   > Example: To experiment with a new logging approach, create a branch named `experimental/new-logging`.
