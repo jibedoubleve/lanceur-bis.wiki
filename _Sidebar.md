@@ -15,6 +15,7 @@
 ### Architecture
 
 * [Assembly Dependencies](architecture)
+* [Settings architecture](arch_settings)
 
 ### Process
 
