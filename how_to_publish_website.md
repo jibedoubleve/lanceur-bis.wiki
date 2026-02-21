@@ -1,41 +1,38 @@
-# How to Publish the Website  
+# How to Publish the Website
 
-I'm using Jekyll to publish the website.  
+The website uses [Docsify](https://docsify.js.org/) — a client-side documentation renderer. There is no build step: Docsify runs entirely in the browser and loads Markdown files directly.
 
-## Running the Website Locally  
+The site is hosted on GitHub Pages and served from the `docs/` folder of the repository. The `docs/.nojekyll` file tells GitHub Pages to skip Jekyll processing.
 
-During development, you can serve the website locally and automatically detect changes by running the following command:  
+## Prerequisites
+
+You need [Node.js](https://nodejs.org/) installed on your machine (it includes `npm` and `npx`).
+
+To check whether Node.js is already installed, run:
 
 ```powershell
-bundle exec jekyll serve
+node --version
+npm --version
 ```
 
-## Deploying Changes  
+If either command fails, download and install Node.js from [nodejs.org](https://nodejs.org/) (LTS version recommended). No additional global install is required — the `npx` command (bundled with npm) will download Docsify on demand when you run it for the first time.
 
-Once development is complete:  
+## Running the Website Locally
 
-1. Push your branch to the repository.  
-2. Create a merge request to merge it into the `master` branch.  
-3. Once merged, the website will be updated with CI/CD.
+During development, serve the website locally using the Docsify CLI:
 
-# Troubleshooting
-
-## No GitHub API authentication can be found
-
-When you see this message:
-```
-GitHub Metadata: No GitHub API authentication could be found. Some fields may be missing or have incorrect data.
-```
-
-You need to update the token.
-
-1. First, regenerate the token in GitHub.
-   
-   The simplest way is to regenerate the token named `Jekyll - GitHub metadata.`
-
-2. Update the environment variable:
 ```powershell
-setx JEKYLL_GITHUB_TOKEN "ghp_your_token_here"
-# Restart your terminal so the new environment variable is picked up
-bundle exec jekyll serve
+npx docsify-cli serve docs
 ```
+
+The site will be available at `http://localhost:3000` and will automatically reload on file changes.
+
+> Alternatively, any static file server works (e.g. `npx serve docs`). Do **not** open `docs/index.html` directly in a browser — Docsify relies on HTTP requests to load Markdown files, so a server is required.
+
+## Deploying Changes
+
+Once development is complete:
+
+1. Push your branch to the repository.
+2. Create a pull request to merge it into the `master` branch.
+3. Once merged, GitHub Pages automatically serves the updated content from the `docs/` folder — no CI/CD step is needed.
