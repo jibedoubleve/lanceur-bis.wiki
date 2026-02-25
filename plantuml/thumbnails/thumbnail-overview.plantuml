@@ -1,0 +1,41 @@
+@startuml thumbnail-overview
+
+package "UI Layer (WPF)" {
+    component "MainViewModel"     as vm
+}
+
+package "Core" {
+    interface "IThumbnailService"         as its
+    interface "IFavIconService"           as ifis
+    interface "IPackagedAppSearchService" as ipas
+}
+
+package "Infra.Win32" {
+    component "ThumbnailService"                   as ts
+    component "Win32ThumbnailService"              as w32ts
+    component "Win32ThumbnailProvider\n(P/Invoke)" as w32tp
+    component "PackagedAppSearchService"           as pass
+    component "FavIconService"                     as fis
+}
+
+package "SharedKernel" {
+    component "FavIconDownloader\n(HTTP)" as fid
+}
+
+database "SQLite\n(alias.thumbnail)"         as db
+folder "File System\n(%appdata%/thumbnails)" as fs
+
+vm --> its        : UpdateThumbnail()
+its <|..   ts
+ts  --> w32ts     : Win32 apps
+ts  --> pass      : Packaged (UWP) apps
+ts  --> ifis      : URLs
+ifis <|..  fis
+fis --> fid
+ipas <|..  pass
+
+w32ts --> w32tp   : GetThumbnail()
+w32tp --> fs      : write .ico
+ts    -right-> db      : update path
+
+@enduml

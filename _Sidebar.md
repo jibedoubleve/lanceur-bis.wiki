@@ -16,6 +16,7 @@
 
 * [Assembly Dependencies](architecture)
 * [Settings architecture](arch_settings)
+* [Thumbnails architecture](arch_thumbnails)
 
 ### Process
 

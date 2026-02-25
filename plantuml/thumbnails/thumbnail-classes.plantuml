@@ -1,0 +1,75 @@
+@startuml thumbnail-classes
+hide empty members
+
+interface IThumbnailService {
+    + UpdateThumbnail(result: QueryResult): void
+}
+
+interface IFavIconService {
+    + SaveFavIconAsync(uri: Uri, path: string): Task
+}
+
+interface IFavIconDownloader {
+    + RetrieveAndSaveFavicon(url: Uri, outputPath: string): Task<bool>
+}
+
+interface IPackagedAppSearchService {
+    + GetByInstalledDirectoryAsync(fileName: string): Task<IEnumerable<PackagedApp>>
+}
+
+class ThumbnailService {
+    - _win32    : Win32ThumbnailService
+    - _favIcon  : IFavIconService
+    - _packaged : IPackagedAppSearchService
+    + UpdateThumbnailAsync(result): Task
+}
+
+class Win32ThumbnailService {
+    + GetThumbnail(fileName, w, h): BitmapSource
+}
+
+class Win32ThumbnailProvider <<static>> {
+    - {static} _thumbnailCache : Dictionary<string, BitmapSource>
+    + {static} GetThumbnail(fileName, w, h, opts): BitmapSource
+}
+
+class FavIconService {
+    - _downloader : IFavIconDownloader
+    + SaveFavIconAsync(uri, path): Task
+}
+
+class FavIconDownloader {
+    - _failedPaths : HashSet<string>
+    + RetrieveAndSaveFavicon(url, outputPath): Task<bool>
+}
+
+class PackagedAppSearchService {
+    + GetByInstalledDirectoryAsync(fileName): Task<IEnumerable<PackagedApp>>
+}
+
+abstract class QueryResult {
+    + Thumbnail            : string
+    + Icon                 : string
+    + IsThumbnailDisabled  : bool
+}
+
+class AliasQueryResult {
+    + FileName : string
+}
+
+IThumbnailService         <|..  ThumbnailService
+IFavIconService           <|..  FavIconService
+IFavIconDownloader        <|..  FavIconDownloader
+IPackagedAppSearchService <|..  PackagedAppSearchService
+
+ThumbnailService --> Win32ThumbnailService
+ThumbnailService --> IFavIconService
+ThumbnailService --> IPackagedAppSearchService
+ThumbnailService ..> QueryResult : updates Thumbnail
+
+Win32ThumbnailService --> Win32ThumbnailProvider
+FavIconService        --> IFavIconDownloader
+
+QueryResult <|-- AliasQueryResult
+
+@enduml
