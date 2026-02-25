@@ -12,12 +12,7 @@ else (no)
 endif
 
 if (Win32 app?) then (yes)
-    if (BitmapSource in\nWin32ThumbnailProvider\nstatic Dictionary?) then (yes)
-        :Use cached BitmapSource;
-    else (no)
-        :P/Invoke IShellItemImageFactory\n.GetImage();
-        :Store in static Dictionary;
-    endif
+    :P/Invoke IShellItemImageFactory\n.GetImage();
     :Write .ico to thumbnails folder;
     stop
 endif
