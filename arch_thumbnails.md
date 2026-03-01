@@ -7,49 +7,44 @@ They are loaded **asynchronously** after search results appear, so the UI is nev
 
 ## Architecture
 
-<!--placeholder: thumbnail-overview.plantuml-->
-![thumbnail-overview](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/jibedoubleve/lanceur-bis/plantuml/thumbnails/thumbnail-overview.plantuml)
+![thumbnail-classes](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/jibedoubleve/lanceur-bis/plantuml/arch_thumbnails.plantuml)
+
+`ThumbnailService` orchestrates a chain of `IThumbnailStrategy` implementations registered in the DI container.
+The strategies are tried in order; each one checks its own applicability and returns early if the alias already has a thumbnail on disk.
+
+| Order | Strategy                       | Target                                 |
+|-------|--------------------------------|----------------------------------------|
+| 1     | `FavIconAppThumbnailStrategy`  | URL aliases — downloads the favicon    |
+| 2     | `Win32AppThumbnailStrategy`    | Win32 executables and directories      |
+| 3     | `PackagedAppThumbnailStrategy` | Packaged (UWP / MSIX) applications     |
 
 Thumbnail files are stored in `%appdata%\probel\lanceur2\thumbnails\`.
-Their filename is derived from `alias.FileName` with an `.ico` extension appended (e.g. `notepad.exe.ico`).
-The SQLite `alias.thumbnail` column caches this computed path — it is checked first on load, but the path is always re-derivable from `FileName`.
+Their filename is derived from the **XxHash64** hash of `alias.FileName` (e.g. `a3f5c8d1e2b4f6a7.png`).
+The SQLite `alias.thumbnail` column caches this computed path — it is checked first on load.
 
 ---
 
 ## Loading Flow
 
-<!--placeholder: thumbnail-flow.plantuml-->
-![thumbnail-flow](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/jibedoubleve/lanceur-bis/plantuml/thumbnails/thumbnail-flow.plantuml)
+![thumbnail-flow](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/jibedoubleve/lanceur-bis/plantuml/thumbnails.plantuml)
 
-- Loading is **fire-and-forget**: `UpdateThumbnailAsync()` runs in the background.
+- Loading is **fire-and-forget**: `UpdateThumbnail()` starts a background task and returns immediately.
 - `QueryResult.Thumbnail` is observable; WPF binding updates the icon automatically when it changes.
+- Once a thumbnail is found, it is persisted to the database via `IAliasManagementService.UpdateThumbnail()`.
 - If a thumbnail file already exists on disk, retrieval is skipped entirely.
-
----
-
-## Caching Strategy
-
-<!--placeholder: thumbnail-caching.plantuml-->
-![thumbnail-caching](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/jibedoubleve/lanceur-bis/plantuml/thumbnails/thumbnail-caching.plantuml)
-
-| Level | Location | Scope |
-|-------|----------|-------|
-| **Disk** | `%appdata%/thumbnails/` | Persistent across sessions |
-| **Static Dictionary** | `Win32ThumbnailProvider._thumbnailCache` | Process lifetime — `BitmapSource` for Win32 apps |
-| **Failure Set** | `FavIconDownloader._failedPaths` | Process lifetime — URLs that returned no favicon |
 
 ---
 
 ## Key Classes
 
-<!--placeholder: thumbnail-classes.plantuml-->
-![thumbnail-classes](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/jibedoubleve/lanceur-bis/plantuml/thumbnails/thumbnail-classes.plantuml)
-
 | Class | Role |
 |-------|------|
-| `ThumbnailService` | Central orchestrator; routes by alias type |
+| `ThumbnailService` | Orchestrator — iterates over `IThumbnailStrategy` implementations |
+| `FavIconAppThumbnailStrategy` | Downloads favicon for URL aliases via `FavIconService` |
+| `Win32AppThumbnailStrategy` | Extracts icon/thumbnail for Win32 executables and directories |
+| `PackagedAppThumbnailStrategy` | Retrieves logo for UWP / MSIX applications |
 | `Win32ThumbnailProvider` | P/Invoke wrapper around `IShellItemImageFactory` |
-| `Win32ThumbnailService` | Extracts and converts Win32 app icons |
+| `Win32ThumbnailService` | Extracts and converts Win32 app icons to `ImageSource` |
 | `PackagedAppSearchService` | Retrieves UWP app logos via Windows Package API |
 | `FavIconService` / `FavIconDownloader` | Downloads favicons; tries DuckDuckGo, Google, then the site root |
 | `QueryResult` | Observable base model exposing the `Thumbnail` property |

@@ -23,4 +23,3 @@
 * [Search process](execute_search)
 * [Execute alias](execute_alias)
 * [Execute Lua scripts](execute_lua_script)
-* [Thumbnail management](thumbnails)

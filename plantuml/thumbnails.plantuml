@@ -1,65 +1,82 @@
 @startuml
 title: Thumbnail management
 
-participant XAML                     as xaml
-participant ThumbnailService         as ts
-participant PackagedAppSearchService as pas
-participant Win32ThumbnailService    as wts
-participant Win32ThumbnailProvider   as wtp
-participant FavIconService           as fis
-participant FavIconDownloader        as fid
-participant WWW                      as web
+participant ViewModel                    as vm
+participant ThumbnailService             as ts
+participant FavIconAppThumbnailStrategy  as fias
+participant Win32AppThumbnailStrategy    as w32as
+participant PackagedAppThumbnailStrategy as paas
+participant Win32ThumbnailService        as wts
+participant Win32ThumbnailProvider       as wtp
+participant FavIconService               as fis
+participant FavIconDownloader            as fid
+participant PackagedAppSearchService     as pas
+participant AliasManagementService       as ams
+participant WWW                          as web
 
-note right xaml
-    Thumbnail service is called
-    whenever OnLoad is called in
-    the Xaml template of the QueryResult
+note right vm
+    UpdateThumbnail is called by the ViewModel
+    when a search result is displayed (lazy loading).
 end note
 
-xaml -> ts++: UpdateThumbnail
+vm -> ts++: UpdateThumbnail(queryResult)
 
-alt #LightPink No fileName
-    xaml <-- ts: return
-end
-alt #LightPink Has thumbnail
-    xaml <-- ts: return
-end
-alt #LightPink Has thumbnail (in UWP format)
-    xaml <-- ts: return
-end
-
-alt #LightGreen Is PackageApplication
-    ts -> pas++: GetByInstalledDirectory
-    ts <-- pas--
-    ts -> ts: CopyToImageDirectory
-    xaml <-- ts: return
+alt #LightPink Early exit
+    note right ts
+        Returns immediately if any of the following:
+        - IsThumbnailDisabled is true
+        - queryResult is not an AliasQueryResult
+        - Thumbnail file already exists on disk
+        - FileName is null or empty
+    end note
+    vm <-- ts: return
 end
 
-alt #LightGreen Is W32 Application
-    ts -> wts++: GetThumbnail
-    wts -> wtp++: GetThumbnail
-    wts <- wtp--
-    ts <-- wts--
-    ts -> ts: CopyToImageDirectory
-    xaml <-- ts: return
+' === Strategy 1: FavIconAppThumbnailStrategy ===
+ts -> fias++: UpdateThumbnailAsync(alias)
+alt #LightPink Thumbnail already exists on disk
+    ts <-- fias: return
 end
-
-alt #LightPink Is **NOT** Url
-    xaml <-- ts: return
-end
-note right
-    At this point, only a URL is expected — all other cases were handled. 
-    We log a warning for this unexpected state and return without a thumbnail.
-end note
-
-ts -> fis++: UpdateFavicon
+fias -> fis++: UpdateFaviconAsync
 fis -> fid++: RetrieveAndSaveFavicon
-fid -> web++: GetFavIcon
+fid -> web++: GET favicon
 fid <-- web--
 fid -> fid: SaveToFile
-fis <- fid--
-ts <-- fis--
+fis <-- fid--
+fias <-- fis--
+fias -> ams: UpdateThumbnail(alias)
+ts <-- fias--
 
-xaml <-- ts--: return
+' === Strategy 2: Win32AppThumbnailStrategy ===
+ts -> w32as++: UpdateThumbnailAsync(alias)
+alt #LightPink Thumbnail already exists on disk
+    ts <-- w32as: return
+end
+w32as -> wts++: GetThumbnail
+wts -> wtp++: GetThumbnail
+wts <-- wtp--
+w32as <-- wts--
+w32as -> w32as: CopyToImageRepository
+w32as -> ams: UpdateThumbnail(alias)
+ts <-- w32as--
+
+' === Strategy 3: PackagedAppThumbnailStrategy ===
+ts -> paas++: UpdateThumbnailAsync(alias)
+alt #LightPink Thumbnail already exists on disk\nor not a packaged application
+    ts <-- paas: return
+end
+paas -> pas++: GetByInstalledDirectoryAsync
+paas <-- pas--
+paas -> paas: CopyToImageRepository
+paas -> ams: UpdateThumbnail(alias)
+ts <-- paas--
+
+vm <-- ts--
+
+note right ams
+    Persists the thumbnail path to the database.
+    QueryResult.Thumbnail raises INotifyPropertyChanged —
+    the UI reflects the update automatically.
+end note
 
 @enduml
