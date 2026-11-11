@@ -1,3 +1,88 @@
 # Assembly Dependencies
 
-![assembly-dependencies](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/jibedoubleve/lanceur-bis/plantuml/assembly-dependencies.plantuml)
+> [!TIP]
+> To render the diagram of this page, install the *PlantUML for GitHub* browser extension (see [Home](Home)).
+
+```plantuml
+@startuml Assembly Dependencies
+
+!define CORE_COLOR #E3F2FD
+!define INFRA_COLOR #FFF3E0
+!define UI_COLOR #F3E5F5
+!define LIB_COLOR #FFF9C4
+
+skinparam component {
+  BackgroundColor<<core>> CORE_COLOR
+  BackgroundColor<<infra>> INFRA_COLOR
+  BackgroundColor<<ui>> UI_COLOR
+  BackgroundColor<<lib>> LIB_COLOR
+  BorderColor Black
+  ArrowColor #666666
+}
+
+' Core Layer
+package "Core" {
+  [Lanceur.SharedKernel] <<core>>
+  [Lanceur.Core] <<core>>
+  [Lanceur.Scripts] <<core>>
+}
+
+' Infrastructure Layer
+package "Infrastructure" {
+  [Lanceur.Infra] <<infra>>
+  [Lanceur.Infra.SQLite] <<infra>>
+  [Lanceur.Infra.Win32] <<infra>>
+}
+
+' Libraries
+package "Libraries" {
+  [Everything.Wrapper] <<lib>>
+  [System.SQLite.Updater] <<lib>>
+  [System.Web.Bookmarks] <<lib>>
+}
+
+' UI Layer
+package "UI" {
+  [Lanceur.Ui.Core] <<ui>>
+  [Lanceur.Ui.WPF] <<ui>>
+}
+
+' Core Dependencies
+[Lanceur.Core] --> [Lanceur.SharedKernel]
+
+' Infrastructure Dependencies
+[Lanceur.Infra] --> [Lanceur.Core]
+[Lanceur.Infra] --> [Lanceur.SharedKernel]
+[Lanceur.Infra] --> [Everything.Wrapper]
+[Lanceur.Infra] --> [System.Web.Bookmarks]
+
+[Lanceur.Infra.SQLite] --> [Lanceur.Core]
+[Lanceur.Infra.SQLite] --> [Lanceur.Infra]
+[Lanceur.Infra.SQLite] --> [System.SQLite.Updater]
+
+[Lanceur.Infra.Win32] --> [Lanceur.Core]
+[Lanceur.Infra.Win32] --> [Lanceur.Infra]
+
+' Library Dependencies
+[System.Web.Bookmarks] --> [Lanceur.SharedKernel]
+
+' UI Dependencies
+[Lanceur.Ui.Core] --> [Lanceur.Core]
+[Lanceur.Ui.Core] --> [Lanceur.Infra]
+[Lanceur.Ui.Core] --> [Lanceur.Infra.SQLite]
+[Lanceur.Ui.Core] --> [Lanceur.Infra.Win32]
+[Lanceur.Ui.Core] --> [Lanceur.Scripts]
+
+[Lanceur.Ui.WPF] --> [Lanceur.Ui.Core]
+
+' Legend
+'legend right
+'  |= Color |= Layer |
+'  | <back:CORE_COLOR>   </back> | Core |
+'  | <back:INFRA_COLOR>   </back> | Infrastructure |
+'  | <back:UI_COLOR>   </back> | UI |
+'  | <back:LIB_COLOR>   </back> | Libraries |
+'endlegend
+
+@enduml
+```
