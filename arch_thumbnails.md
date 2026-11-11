@@ -7,7 +7,58 @@ They are loaded **asynchronously** after search results appear, so the UI is nev
 
 ## Architecture
 
-![thumbnail-classes](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/jibedoubleve/lanceur-bis/plantuml/arch_thumbnails.plantuml)
+> [!TIP]
+> To render the diagrams of this page, install the *PlantUML for GitHub* browser extension (see [Home](Home)).
+
+```plantuml
+@startuml
+title: Thumbnail System — Components
+
+interface IThumbnailService {
+    + UpdateThumbnail(queryResult: QueryResult)
+}
+
+interface IThumbnailStrategy {
+    + UpdateThumbnailAsync(alias: AliasQueryResult): Task
+}
+
+class ThumbnailService {
+    - _thumbnailStrategy: IEnumerable<IThumbnailStrategy>
+    --
+    + UpdateThumbnail(queryResult: QueryResult)
+    - CanReturnEarly(queryResult): bool
+}
+
+class FavIconAppThumbnailStrategy {
+    + UpdateThumbnailAsync(alias: AliasQueryResult): Task
+}
+
+class Win32AppThumbnailStrategy {
+    + UpdateThumbnailAsync(alias: AliasQueryResult): Task
+}
+
+class PackagedAppThumbnailStrategy {
+    + UpdateThumbnailAsync(alias: AliasQueryResult): Task
+}
+
+class Win32ThumbnailService <<internal>> {
+    + GetThumbnail(path: string): ImageSource?
+}
+
+class Win32ThumbnailProvider <<internal, static>> {
+    + GetThumbnail(fileName, width, height, options): BitmapSource
+}
+
+IThumbnailService <|.. ThumbnailService
+IThumbnailStrategy <|.. FavIconAppThumbnailStrategy
+IThumbnailStrategy <|.. Win32AppThumbnailStrategy
+IThumbnailStrategy <|.. PackagedAppThumbnailStrategy
+ThumbnailService o-- IThumbnailStrategy : iterates in order
+Win32AppThumbnailStrategy --> Win32ThumbnailService : uses
+Win32ThumbnailService --> Win32ThumbnailProvider : calls
+
+@enduml
+```
 
 `ThumbnailService` orchestrates a chain of `IThumbnailStrategy` implementations registered in the DI container.
 The strategies are tried in order; each one checks its own applicability and returns early if the alias already has a thumbnail on disk.
@@ -26,7 +77,90 @@ The SQLite `alias.thumbnail` column caches this computed path — it is checked 
 
 ## Loading Flow
 
-![thumbnail-flow](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/jibedoubleve/lanceur-bis/plantuml/thumbnails.plantuml)
+```plantuml
+@startuml
+title: Thumbnail management
+
+participant ViewModel                    as vm
+participant ThumbnailService             as ts
+participant FavIconAppThumbnailStrategy  as fias
+participant Win32AppThumbnailStrategy    as w32as
+participant PackagedAppThumbnailStrategy as paas
+participant Win32ThumbnailService        as wts
+participant Win32ThumbnailProvider       as wtp
+participant FavIconService               as fis
+participant FavIconDownloader            as fid
+participant PackagedAppSearchService     as pas
+participant AliasManagementService       as ams
+participant WWW                          as web
+
+note right vm
+    UpdateThumbnail is called by the ViewModel
+    when a search result is displayed (lazy loading).
+end note
+
+vm -> ts++: UpdateThumbnail(queryResult)
+
+alt #LightPink Early exit
+    note right ts
+        Returns immediately if any of the following:
+        - IsThumbnailDisabled is true
+        - queryResult is not an AliasQueryResult
+        - Thumbnail file already exists on disk
+        - FileName is null or empty
+    end note
+    vm <-- ts: return
+end
+
+' === Strategy 1: FavIconAppThumbnailStrategy ===
+ts -> fias++: UpdateThumbnailAsync(alias)
+alt #LightPink Thumbnail already exists on disk
+    ts <-- fias: return
+end
+fias -> fis++: UpdateFaviconAsync
+fis -> fid++: RetrieveAndSaveFavicon
+fid -> web++: GET favicon
+fid <-- web--
+fid -> fid: SaveToFile
+fis <-- fid--
+fias <-- fis--
+fias -> ams: UpdateThumbnail(alias)
+ts <-- fias--
+
+' === Strategy 2: Win32AppThumbnailStrategy ===
+ts -> w32as++: UpdateThumbnailAsync(alias)
+alt #LightPink Thumbnail already exists on disk
+    ts <-- w32as: return
+end
+w32as -> wts++: GetThumbnail
+wts -> wtp++: GetThumbnail
+wts <-- wtp--
+w32as <-- wts--
+w32as -> w32as: CopyToImageRepository
+w32as -> ams: UpdateThumbnail(alias)
+ts <-- w32as--
+
+' === Strategy 3: PackagedAppThumbnailStrategy ===
+ts -> paas++: UpdateThumbnailAsync(alias)
+alt #LightPink Thumbnail already exists on disk\nor not a packaged application
+    ts <-- paas: return
+end
+paas -> pas++: GetByInstalledDirectoryAsync
+paas <-- pas--
+paas -> paas: CopyToImageRepository
+paas -> ams: UpdateThumbnail(alias)
+ts <-- paas--
+
+vm <-- ts--
+
+note right ams
+    Persists the thumbnail path to the database.
+    QueryResult.Thumbnail raises INotifyPropertyChanged —
+    the UI reflects the update automatically.
+end note
+
+@enduml
+```
 
 - Loading is **fire-and-forget**: `UpdateThumbnail()` starts a background task and returns immediately.
 - `QueryResult.Thumbnail` is observable; WPF binding updates the icon automatically when it changes.
