@@ -21,11 +21,11 @@ participant WildCardService       as wcm
 participant ISelfExecutable       as ise
 database    SQLite                as dbr
 
-alt #LightPink Is SelectedResult is ""null""
+alt #FF818240 Is SelectedResult is ""null""
      mvm --> mvm: **Stop**
 end
 
-alt #LightPink Execution confirmation refused
+alt #FF818240 Execution confirmation refused
     mvm --> mvm: **Stop**
 end
 note right
@@ -35,11 +35,11 @@ end note
 
 mvm ->  exm++: OnExecute()
 
-alt #LightPink request is ""null""
+alt #FF818240 request is ""null""
     mvm <-- exm: **Stop**    
 end
 
-alt #LightPink Request is not executable
+alt #FF818240 Request is not executable
     mvm <-- exm: **Stop** 
 end
 
@@ -47,7 +47,7 @@ exm ->  dbr++: Set usage
 exm <-- dbr--
 
 alt Is ""AliasQueryResult""
-    alt #LightGreen Is UWP
+    alt #4AC26B40 Is UWP
         exm -> exm: Configure ""ProcessStartInfo"" \n& Execute process
         mvm <-- exm: response
         
@@ -62,7 +62,7 @@ alt Is ""AliasQueryResult""
         exm -> exm: Configure ""ProcessStartInfo"" \n& Execute process
         mvm <-- exm: response
 
-    else #LightGreen Is ""ISelfExecutable""        
+    else #4AC26B40 Is ""ISelfExecutable""        
         exm -> ise++: Execute
         exm <-- ise--: 
         note left of ise

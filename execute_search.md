@@ -30,7 +30,7 @@ note over mvm
 end note
 mvm ->  srs ++: SearchAsync(query)
 
-alt #lightGreen Configured to show all (empty query)
+alt #4AC26B40 Configured to show all (empty query)
     srs -> srt++: GetAll
     srs <-- srt--: IEnumerable<QueryResult>
     mvm <- srs: IEnumerable<QueryResult>
@@ -38,7 +38,7 @@ end
 
 srs -> srs: Get alive stores\n(store.Orchestration.IsAlive)
 
-alt #lightYellow Incremental prefix filtering (CanPrune)
+alt #D4A72C40 Incremental prefix filtering (CanPrune)
     note over srs
         The new query extends the previous one
         (e.g. "go" → "goo") and every alive store

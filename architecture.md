@@ -6,18 +6,18 @@
 ```plantuml
 @startuml Assembly Dependencies
 
-!define CORE_COLOR #E3F2FD
-!define INFRA_COLOR #FFF3E0
-!define UI_COLOR #F3E5F5
-!define LIB_COLOR #FFF9C4
+!define CORE_COLOR #54AEFF40
+!define INFRA_COLOR #FB8F4440
+!define UI_COLOR #C297FF40
+!define LIB_COLOR #D4A72C40
 
 skinparam component {
   BackgroundColor<<core>> CORE_COLOR
   BackgroundColor<<infra>> INFRA_COLOR
   BackgroundColor<<ui>> UI_COLOR
   BackgroundColor<<lib>> LIB_COLOR
-  BorderColor Black
-  ArrowColor #666666
+  BorderColor #8C959F
+  ArrowColor #8C959F
 }
 
 ' Core Layer

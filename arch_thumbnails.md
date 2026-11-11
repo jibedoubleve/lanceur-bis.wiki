@@ -101,7 +101,7 @@ end note
 
 vm -> ts++: UpdateThumbnail(queryResult)
 
-alt #LightPink Early exit
+alt #FF818240 Early exit
     note right ts
         Returns immediately if any of the following:
         - IsThumbnailDisabled is true
@@ -114,7 +114,7 @@ end
 
 ' === Strategy 1: FavIconAppThumbnailStrategy ===
 ts -> fias++: UpdateThumbnailAsync(alias)
-alt #LightPink Thumbnail already exists on disk
+alt #FF818240 Thumbnail already exists on disk
     ts <-- fias: return
 end
 fias -> fis++: UpdateFaviconAsync
@@ -129,7 +129,7 @@ ts <-- fias--
 
 ' === Strategy 2: Win32AppThumbnailStrategy ===
 ts -> w32as++: UpdateThumbnailAsync(alias)
-alt #LightPink Thumbnail already exists on disk
+alt #FF818240 Thumbnail already exists on disk
     ts <-- w32as: return
 end
 w32as -> wts++: GetThumbnail
@@ -142,7 +142,7 @@ ts <-- w32as--
 
 ' === Strategy 3: PackagedAppThumbnailStrategy ===
 ts -> paas++: UpdateThumbnailAsync(alias)
-alt #LightPink Thumbnail already exists on disk\nor not a packaged application
+alt #FF818240 Thumbnail already exists on disk\nor not a packaged application
     ts <-- paas: return
 end
 paas -> pas++: GetByInstalledDirectoryAsync
