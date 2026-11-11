@@ -7,9 +7,9 @@
 ## CI/CD
 
 * [Branching policy](branching_policy)
-* [Release a new version](how_to_release)
-* [How to publish the website](how_to_publish_website)
-* [How to release hotfix](how_to_hotfix)
+* [Publish the website](how_to_publish_website)
+* [Release new version](how_to_release)
+* [Release hotfix](how_to_hotfix)
 
 ## UML documentation
 
