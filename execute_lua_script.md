@@ -6,4 +6,17 @@ If a Lua script is configured for the alias, it will be executed. This script is
 
 ## Sequence diagram
 
-![Search](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/jibedoubleve/lanceur-bis/plantuml/execute_lua.plantuml)
+> [!TIP]
+> To render the diagram of this page, install the *PlantUML for GitHub* browser extension (see [Home](Home)).
+
+```plantuml
+@startuml
+participant ExecutionManager as ema
+participant LuaManager       as lua
+
+ema -> lua++: ExecuteScript 
+ema <-- lua--: ScriptResult
+
+ema -> ema: Update Query
+@enduml
+```
