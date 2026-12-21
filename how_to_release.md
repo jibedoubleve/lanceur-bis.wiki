@@ -4,52 +4,85 @@ Branch names and tag formats are defined in the [Branching policy](branching_pol
 
 ## How releases are produced
 
-The workflow `.github/workflows/on_push.yml` runs on every push on `master` and on `release/**`. It builds, tests and packages the application (zip + Inno Setup), then creates a **draft** GitHub release with GitReleaseManager:
+Two workflows build the application (zip + Inno Setup) and create a **draft** GitHub release with GitReleaseManager:
 
-- the version is computed by GitVersion (`next-version` in `GitVersion.yml` + existing tags);
-- the draft is attached to the milestone `x.y.z` and its release notes are generated from the issues of this milestone;
-- if the version contains `beta`, the draft is marked as **pre-release**.
+| Workflow                              | Trigger                           | Version        | Draft       |
+|---------------------------------------|-----------------------------------|----------------|-------------|
+| `.github/workflows/on_push.yml`       | Every push on `master`            | `x.y.z-beta.n` | Pre-release |
+| `.github/workflows/release_draft.yml` | Push of a tag `x.y.z` on `master` | `x.y.z`        | Release     |
 
-| Pushed commit                    | Computed version | Draft                 |
-|----------------------------------|------------------|-----------------------|
-| Commit on `master` without tag   | `x.y.z-beta.n`   | Pre-release           |
-| Commit tagged `x.y.z`            | `x.y.z`          | Release               |
+- The version is computed by GitVersion from the commit messages (see [How the version is computed](branching_policy#how-the-version-is-computed)).
+- The draft is attached to the milestone `x.y.z`, and its release notes are generated from the closed issues of this milestone (see [Release notes and labels](#release-notes-and-labels)).
 
-Nothing is published automatically: a draft must be reviewed and published by hand. Publishing it creates the tag on GitHub (if it does not exist yet).
+Nothing is published automatically: a draft must be reviewed and published by hand. Publishing a final release triggers the publication on WinGet (see [WinGet](#winget)).
 
 ## Release a beta
 
 1. Merge the PR of the `issue/xxx` branch into `master`.
-2. Wait for the CI: it creates the draft pre-release `x.y.z-beta.n`.
+2. Wait for the CI (`on_push.yml`): it creates or updates the draft pre-release `x.y.z-beta.n`.
 3. On GitHub > Releases, review the draft and publish it. GitHub creates the tag `x.y.z-beta.n`.
+
+> A commit whose message contains `[skip ci]` (e.g. the PRs of the TODO job) does not trigger a build.
 
 ## Release a final version
 
-1. Find the commit to release on `master` (usually the commit of the last beta):
+1. Check that the milestone `x.y.z` exists and contains the closed issues of the release, each one with the right labels (see [Release notes and labels](#release-notes-and-labels)).
+2. Find the commit to release on `master` (usually the commit of the last beta):
 
    ```bash
+   git switch master
+   git pull
    git log --oneline
    ```
 
-2. Tag it and create the release branch from it:
+3. Tag it and push the tag (lightweight tag, no `-a`):
 
    ```bash
    git tag <x.y.z> <commit-hash>
-   git switch -c release/<x.y.z> <x.y.z>
+   git push origin <x.y.z>
    ```
 
-3. Push the tag and the branch. The push of the branch triggers the CI:
+4. Wait for the CI (`release_draft.yml`). It:
+   - checks that the tagged commit is on `master`, and that `x.y.z` is greater than the latest release;
+   - checks that the version computed by GitVersion is the tag;
+   - builds the binaries and creates the draft `x.y.z`, or reuses the draft left by the betas of the milestone;
+   - finalises the draft: title `x.y.z`, no pre-release flag, the binaries of the betas replaced by those of `x.y.z`, and **Latest** selected.
+5. On GitHub > Releases, review the draft `x.y.z`. If the workflow logged the warning *"'Latest' could not be selected on the draft"*, tick **Set as the latest release**. Publish it.
+6. Close the milestone `x.y.z`.
 
-   ```bash
-   git push origin <x.y.z> release/<x.y.z>
-   ```
+There is no version to bump afterwards: the next commits on `master` produce the betas of the next version.
 
-4. On GitHub > Releases, review the draft `x.y.z` and publish it.
-5. Once published, delete the release branch:
+### If the workflow fails
 
-   ```bash
-   git push origin --delete release/<x.y.z>
-   git branch -d release/<x.y.z>
-   ```
+| Error                                             | Cause                                                       | Fix                                                                          |
+|---------------------------------------------------|-------------------------------------------------------------|------------------------------------------------------------------------------|
+| `The tag x.y.z is not on master.`                 | The tagged commit is not on `master`.                       | Delete the tag (local and remote) and tag a commit of `master`.              |
+| `The tag x.y.z must be greater than the last release …` | The version is already released, or lower.            | Delete the tag and use a greater version.                                    |
+| `The version '…' computed by GitVersion is not the tag '…'` | GitVersion does not see the tag on the commit.    | Check the tag points to the right commit (`git show <x.y.z>`).               |
+| GitReleaseManager fails on the labels             | A closed issue of the milestone has no valid label.         | Fix the labels of the issue, then re-run the workflow.                       |
 
-6. On `master`, bump `next-version` in `GitVersion.yml` to the next version (e.g. `3.14.0` after `3.13.0`), so that the next betas get the right number.
+To delete a tag:
+
+```bash
+git push origin --delete <x.y.z>
+git tag -d <x.y.z>
+```
+
+## Release notes and labels
+
+The release notes are generated by GitReleaseManager (`GitReleaseManager.yaml`) from the **closed issues** of the milestone `x.y.z`. Every closed issue of the milestone must carry:
+
+- exactly **one** included label: it gives the section of the issue in the notes;
+- or at least **one** excluded label: the issue is left out of the notes.
+
+Otherwise the creation of the draft fails.
+
+| Included (one section each)                                                                         | Excluded (left out of the notes)                                                                                                                     |
+|-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `breaking change`, `bug`, `feature`, `feature plugin`, `enhancement`, `internal refactoring`, `tech-debt` | `dependencies`, `documentation`, `build`, `analyse`, `duplicate`, `good first issue`, `help wanted`, `invalid`, `question`, `wontfix`, `PR`, `cannot reproduce`, `skip-changelog` |
+
+`needs-triage`, `ungroomed` and `.NET` are neither included nor excluded: they do not count.
+
+## WinGet
+
+When a final release is published (not a pre-release), `.github/workflows/winget.yml` submits the new version of the package `jbwautier.Lanceur` to WinGet, with the installer `Lanceur.x.y.z.setup.exe`. It opens a PR on [winget-pkgs](https://github.com/microsoft/winget-pkgs): the version is available on WinGet once that PR is merged by the WinGet maintainers.
